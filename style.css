@@ -691,3 +691,34 @@ footer { background: #faf9f8; border-top-color: #eeeceb; }
   .lab-grid { grid-template-columns: 1fr; }
   .lab-card { padding: 17px; }
 }
+
+.lab-concepts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 18px;
+  margin-bottom: 16px;
+}
+.concept-card {
+  min-width: 0;
+  padding: 11px 0 10px;
+  border-top: 1px solid #f0edec;
+}
+.concept-card-wide { grid-column: 1 / -1; }
+.concept-card h4 {
+  margin: 0 0 5px;
+  color: #3e3d42;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+}
+.concept-card p {
+  margin: 0;
+  color: #737278;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+@media (max-width: 680px) {
+  .lab-concepts { grid-template-columns: 1fr; }
+  .concept-card-wide { grid-column: auto; }
+}

@@ -175,25 +175,85 @@ const learningPaths = [
     id: "docker",
     title: "Docker",
     icon: "▣",
-    description: "Run and inspect containers locally, then clean up the practice container.",
-    note: "Docker Desktop or Docker Engine must be installed and running. These steps use a local demo container and remove only the container created here.",
+    description: "Learn Docker fundamentals, build an image, and run a local container.",
+    note: "Docker Desktop or Docker Engine must be installed and running. These steps use local practice images and containers; stop and remove only the resources created in these lessons.",
+    concepts: [
+      {
+        title: "What Docker is and why teams use it",
+        description: "Docker packages an application with its runtime and dependencies into a portable image, then runs that image as an isolated container. This makes development, testing, and deployment more consistent across machines."
+      },
+      {
+        title: "Benefits of Docker",
+        description: "Containers start quickly, use fewer resources than full virtual machines, isolate application dependencies, and make it easier to reproduce a tested environment across a team or deployment platform."
+      },
+      {
+        title: "Docker images",
+        description: "An image is a versioned, mostly read-only template containing the filesystem and configuration used to create containers. Images are built in layers and identified by a name and tag, such as nginx:alpine."
+      },
+      {
+        title: "Docker containers",
+        description: "A container is an isolated running (or stopped) instance of an image. It has its own process and writable container layer; removing the container does not normally remove its image."
+      },
+      {
+        title: "Image vs container",
+        description: "Think of an image as a recipe and a container as a serving made from it: one image can create many containers. The image is the reusable template; each container has its own runtime state and writable layer.",
+        wide: true
+      },
+      {
+        title: "Dockerfiles",
+        description: "A Dockerfile is a text recipe of build instructions. Common instructions include FROM to choose a base image, WORKDIR to set a working directory, COPY to add files, and CMD to set the default command."
+      },
+      {
+        title: "Docker Hub",
+        description: "Docker Hub is a hosted registry where people and organizations publish and share images. The Docker CLI can pull public images from it; teams can also publish their own images to a registry."
+      },
+      {
+        title: "Docker Compose",
+        description: "Compose describes an application and its related services in a YAML file, commonly compose.yaml. The docker compose command can start, inspect, and stop those services together."
+      }
+    ],
     lessons: [
       {
-        title: "Check Docker and run a test container",
+        title: "Pull an image and manage a container",
         commands: [
           { text: "docker --version", note: "Check that the Docker CLI is installed." },
-          { text: "docker run --rm hello-world", note: "Download and run Docker's small test image, then remove its stopped container." },
-          { text: "docker ps -a", note: "List running and stopped containers." }
+          { text: "docker info", note: "Check that the Docker engine is running and view its configuration." },
+          { text: "docker pull nginx:alpine", note: "Download the nginx:alpine image from Docker Hub without starting a container." },
+          { text: "docker image ls", note: "List images downloaded or built on this machine." },
+          { text: "docker run --name web-practice -d -p 8080:80 nginx:alpine", note: "Create and start a named container in the background; map your port 8080 to container port 80." },
+          { text: "docker ps", note: "List running containers. Open http://localhost:8080 to view the local test page." },
+          { text: "docker logs web-practice", note: "Read output from the container process." },
+          { text: "docker stop web-practice", note: "Stop the practice container you started." },
+          { text: "docker rm web-practice", note: "Remove the stopped practice container; the image remains available." }
         ]
       },
       {
-        title: "Run and inspect a web container",
+        title: "Build an image from a Dockerfile",
+        file: {
+          name: "Dockerfile",
+          contents: "FROM nginx:alpine"
+        },
         commands: [
-          { text: "docker run -d --name web-practice -p 8080:80 nginx", note: "Start a local Nginx container and publish it at localhost:8080." },
-          { text: "docker ps", note: "Check that your container is running." },
-          { text: "docker logs web-practice", note: "Read the container's logs." },
-          { text: "docker stop web-practice", note: "Stop the container you started." },
-          { text: "docker rm web-practice", note: "Remove that stopped practice container." }
+          { text: "docker build -t cohort-site:1.0 .", note: "Build an image tagged cohort-site:1.0 from the Dockerfile in the current directory." },
+          { text: "docker image ls", note: "Confirm that cohort-site:1.0 was created." },
+          { text: "docker run --name cohort-site -d -p 8080:80 cohort-site:1.0", note: "Run the Nginx container built from your image and open http://localhost:8080 to see its welcome page." },
+          { text: "docker stop cohort-site", note: "Stop the container you created." },
+          { text: "docker rm cohort-site", note: "Remove the stopped container." },
+          { text: "docker image rm cohort-site:1.0", note: "Remove the locally built image when you no longer need it." }
+        ]
+      },
+      {
+        title: "Start a service with Docker Compose",
+        file: {
+          name: "compose.yaml",
+          contents: "services:\n  web:\n    image: nginx:alpine\n    ports:\n      - \"8080:80\""
+        },
+        commands: [
+          { text: "docker compose config", note: "Validate and display the resolved Compose configuration." },
+          { text: "docker compose up -d", note: "Create and start the services defined in compose.yaml in the background." },
+          { text: "docker compose ps", note: "Check the status of services in this Compose project." },
+          { text: "docker compose logs", note: "Read logs from the Compose services." },
+          { text: "docker compose down", note: "Stop and remove the containers and network created for this Compose project." }
         ]
       }
     ]
@@ -568,6 +628,29 @@ function renderLearningPaths() {
     description.className = "lab-description";
     description.textContent = path.description;
     card.append(heading, description);
+
+    if (path.concepts) {
+      const concepts = document.createElement("div");
+      concepts.className = "lab-concepts";
+      concepts.setAttribute("aria-label", `${path.title} concepts`);
+
+      path.concepts.forEach((concept) => {
+        const conceptCard = document.createElement("article");
+        conceptCard.className = "concept-card";
+        if (concept.wide) conceptCard.classList.add("concept-card-wide");
+
+        const conceptTitle = document.createElement("h4");
+        conceptTitle.textContent = concept.title;
+
+        const conceptDescription = document.createElement("p");
+        conceptDescription.textContent = concept.description;
+
+        conceptCard.append(conceptTitle, conceptDescription);
+        concepts.append(conceptCard);
+      });
+
+      card.append(concepts);
+    }
 
     const safetyNote = document.createElement("aside");
     safetyNote.className = "lab-note";
