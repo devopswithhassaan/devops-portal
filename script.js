@@ -130,6 +130,14 @@ const learningPaths = [
         ]
       },
       {
+        title: "Read system logs",
+        commands: [
+          { text: "journalctl -b -n 50 --no-pager", note: "Read the 50 newest log entries from this boot." },
+          { text: 'journalctl -u <service> --since "1 hour ago" --no-pager', note: "Filter recent logs for one service; replace <service>." }
+        ]
+      },
+
+      {
         title: "Install a package on Ubuntu or Debian",
         commands: [
           { text: "sudo apt update", note: "Refresh the package index; this does not upgrade all installed software." },
@@ -366,7 +374,20 @@ resource "terraform_data" "practice" {
         ]
       }
     ]
-  }
+  },
+   {
+        title: "Inspect Prometheus and Grafana monitoring (optional)",
+        commands: [
+          { text: "systemctl status prometheus grafana-server --no-pager", note: "Check if Prometheus and Grafana services are running." },
+          { text: "curl -s http://localhost:9090/-/healthy", note: "Verify Prometheus health endpoint." },
+          { text: "curl -s http://localhost:3000/api/health", note: "Verify Grafana API health endpoint." },
+          { text: "curl -s 'http://localhost:9090/api/v1/query?query=up'", note: "Query Prometheus targets status from the CLI." },
+          { text: "journalctl -u prometheus -u grafana-server -n 50 --no-pager", note: "Read recent logs for Prometheus and Grafana services." }
+        ]
+      }
+   ]
+ },
+
 ];
 
 const tasks = [
